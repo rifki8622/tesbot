@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Bot Telegram Notif</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            padding: 50px;
+            display: flex;
+            justify-content: center;
+        }
+        .form-container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+        h2 {
+            margin-top: 0;
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #0088cc; /* Warna khas Telegram */
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #006699;
+        }
+        #status {
+            margin-top: 15px;
+            font-weight: bold;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="form-container">
+    <h2>Form Test Telegram</h2>
+    
+    <div class="form-group">
+        <label for="nama">Masukkan Nama Anda:</label>
+        <input type="text" id="nama" placeholder="Contoh: Rifqi">
+    </div>
+    
+    <div class="form-group">
+        <label for="pesan">Pesan/Catatan:</label>
+        <textarea id="pesan" rows="4" placeholder="Tulis sesuatu untuk tester..."></textarea>
+    </div>
+    
+    <button onclick="kirimKeTelegram()">Kirim Notifikasi</button>
+    
+    <div id="status"></div>
+</div>
+
+<script>
+    async function kirimKeTelegram() {
+        const namaInput = document.getElementById('nama').value;
+        const pesanInput = document.getElementById('pesan').value;
+        const statusDiv = document.getElementById('status');
+
+        // Validasi simpel biar gak kosong
+        if (!namaInput || !pesanInput) {
+            statusDiv.style.color = 'red';
+            statusDiv.innerText = 'Semua kolom harus diisi!';
+            return;
+        }
+
+        statusDiv.style.color = 'orange';
+        statusDiv.innerText = 'Sedang mengirim...';
+
+        try {
+            // Mengirim data ke jalur /api/notif secara rahasia
+            const response = await fetch('/api/notif', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    nama: namaInput,
+                    pesan: pesanInput
+                })
+            });
+
+            const data = await response.json();
+
+            if (response.ok && data.success) {
+                statusDiv.style.color = 'green';
+                statusDiv.innerText = '✅ Berhasil! Notif terkirim ke admin.';
+                // Kosongkan form setelah sukses
+                document.getElementById('nama').value = '';
+                document.getElementById('pesan').value = '';
+            } else {
+                statusDiv.style.color = 'red';
+                statusDiv.innerText = '❌ Gagal: ' + (data.error || 'Terjadi kesalahan');
+            }
+        } catch (error) {
+            statusDiv.style.color = 'red';
+            statusDiv.innerText = '❌ Error koneksi ke server.';
+        }
+    }
+</script>
+
+</body>
+</html>
